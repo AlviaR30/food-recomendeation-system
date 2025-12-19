@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>🍽 Food Recommendation System 🍡</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #d7e1e9;
+      margin: 0;
+    }
+
+    nav {
+      background: #1f2937;
+      padding: 15px 30px;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    nav h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    nav a {
+      color: #d1d5db;
+      margin-left: 20px;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    nav a:hover {
+      color: white;
+    }
+
+    .container {
+      padding: 30px;
+      max-width: 1000px;
+      margin: auto;
+    }
+
+    .subtitle {
+      color: #666;
+      max-width: 700px;
+      margin-bottom: 20px;
+    }
+
+    .btn {
+      margin: 24px 0 36px 0;
+      padding: 10px 16px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+    }
+
+    .btn:hover {
+      background: #1e40af;
+    }
+
+    .card {
+      background: rgb(237, 237, 240);
+      padding: 18px;
+      margin-bottom: 15px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    .best {
+      border-left: 6px solid #2563eb;
+      background: #eff6ff;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      font-size: 12px;
+      border-radius: 6px;
+      margin-right: 6px;
+      color: white;
+    }
+
+    .favorite { background: #f59e0b; }
+    .cheap { background: #10b981; }
+
+    .score {
+      font-weight: bold;
+      color: #2563eb;
+    }
+
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      color: #4b4b4b;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+
+<nav>
+  <h2>🍽️ FoodReco by Alvia Ramadhani</h2>
+  <div>
+    <a href="/">Home</a>
+    <a href="#rekomendasi">Rekomendasi</a>
+    <a href="#tentang">Tentang</a>
+  </div>
+</nav>
+
+<div class="container">
+
+<section id="rekomendasi">
+  <h1>🌟 Sistem Rekomendasi Tempat Makan 🧇 </h1>
+  <p class="subtitle">
+    Klik tombol di bawah untuk menghitung rekomendasi tempat makan
+    berdasarkan rating 🌟, harga 💰, dan jarak 📍 menggunakan metode <b>Weighted Score</b>.
+  </p>
+
+  <button class="btn" onclick="generate()">🔍 Generate Recommendation</button>
+
+  <div id="data-container">
+
+    <!-- ===== DATA MENTAH (10 RESTO) ===== -->
+
+    <div class="card" data-name="Ayam Geprek" data-rating="4.5" data-price="2" data-distance="1.2">
+      <h3>Ayam Geprek</h3><p>⭐ 4.5 | 💰 2/5 | 📍 1.2 km</p><div class="result"></div>
+    </div>
+
+    <div class="card" data-name="Bakso Pak Kumis" data-rating="4.2" data-price="3" data-distance="2.5">
+      <h3>Bakso Pak Kumis</h3><p>⭐ 4.2 | 💰 3/5 | 📍 2.5 km</p><div class="result"></div>
+    </div>
+
+    <div class="card" data-name="Sushi Mahal" data-rating="4.8" data-price="5" data-distance="6">
+      <h3>Sushi Mahal</h3><p>⭐ 4.8 | 💰 5/5 | 📍 6 km</p><div class="result"></div>
+    </div>
+
+    <div class="card" data-name="Mie Ayam Pak Budi" data-rating="4.3" data-price="2" data-distance="1.8">
+      <h3>Mie Ayam Pak Budi</h3><p>⭐ 4.3 | 💰 2/5 | 📍 1.8 km</p><div class="result"></div>
+    </div>
+
+    <div class="card" data-name="Nasi Goreng Spesial" data-rating="4.6" data-price="3" data-distance="2">
+      <h3>Nasi Goreng Spesial</h3><p>⭐ 4.6 | 💰 3/5 | 📍 2 km</p><div class="result"></div>
+    </div>
+
+    <div class="card" data-name="Seblak Jeletot" data-rating="4.1" data-price="1" data-distance="0.9">
+      <h3>Seblak Jeletot</h3><p>⭐ 4.1 | 💰 1/5 | 📍 0.9 km</p><div class="result"></div>
+    </div>
+
+    <div class="card" data-name="Burger Bros" data-rating="4.4" data-price="4" data-distance="3.5">
+      <h3>Burger Bros</h3><p>⭐ 4.4 | 💰 4/5 | 📍 3.5 km</p><div class="result"></div>
+    </div>
+
+    <div class="card" data-name="Kopi Senja" data-rating="4.7" data-price="3" data-distance="1.1">
+      <h3>Kopi Senja</h3><p>⭐ 4.7 | 💰 3/5 | 📍 1.1 km</p><div class="result"></div>
+    </div>
+
+    <div class="card" data-name="Sate Madura" data-rating="4.6" data-price="2" data-distance="2.2">
+      <h3>Sate Madura</h3><p>⭐ 4.6 | 💰 2/5 | 📍 2.2 km</p><div class="result"></div>
+    </div>
+
+    <div class="card" data-name="Ramen Ichiban" data-rating="4.8" data-price="5" data-distance="4.8">
+      <h3>Ramen Ichiban</h3><p>⭐ 4.8 | 💰 5/5 | 📍 4.8 km</p><div class="result"></div>
+    </div>
+
+  </div>
+</section>
+
+<section id="tentang">
+  <h2>ℹ️ Tentang Sistem</h2>
+  <p>
+    Sistem ini menggunakan metode <b>Weighted Score</b> dengan bobot:
+    Rating (50%), Harga (30%), dan Jarak (20%) untuk menentukan peringkat rekomendasi.
+  </p>
+</section>
+
+<footer>
+  <p>© 2025 Food Recommendation System | UAS Logika Pemrograman | by Alvia Ramadhani 2510312044</p>
+</footer>
+
+</div>
+
+<script>
+function generate() {
+  const cards = document.querySelectorAll(".card");
+  let data = [];
+
+  cards.forEach(card => {
+    const rating = parseFloat(card.dataset.rating);
+    const price = parseFloat(card.dataset.price);
+    const distance = parseFloat(card.dataset.distance);
+
+    const score = (rating * 0.5) + ((5 - price) * 0.3) + ((10 - distance) * 0.2);
+    data.push({ card, score, price });
+  });
+
+  data.sort((a, b) => b.score - a.score);
+
+  data.forEach((item, i) => {
+    item.card.classList.remove("best");
+    if (i === 0) item.card.classList.add("best");
+
+    const res = item.card.querySelector(".result");
+    res.innerHTML = `
+      <p><b>Rank #${i + 1}</b></p>
+      <p class="score">Score: ${item.score.toFixed(2)}</p>
+      ${i === 0 ? `<span class="badge favorite">Rekomendasi Terbaik</span>` : ""}
+      ${item.price <= 2 ? `<span class="badge cheap">Murah</span>` : ""}
+    `;
+  });
+
+  alert("Rekomendasi berhasil dihitung!");
+}
+</script>
+
+</body>
+</html>
